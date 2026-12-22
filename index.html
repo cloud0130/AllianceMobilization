@@ -417,10 +417,51 @@ const officialTasks = [
 const cats = ["全部", "士兵訓練", "火晶", "加速", "巨獸", "英雄碎片", "專家", "專精能源石", "採集", "野獸", "裝備材料", "禮包", "寵物", "寶石", "鑽石"];
 const spdSubs = ["全部加速", "建造加速", "通用加速", "研究加速", "士兵加速", "專家加速"];
 let curCat = "全部", curSpd = "全部加速";
+let sortCol = null, sortDir = 0; // 0:預設, -1:高到低(降冪), 1:低到高(升冪)
 
 function renderTabs() { $("tabBar").innerHTML = cats.map(c => `<button class="tab ${c === curCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`).join(""); }
 function setCat(c) { curCat = c; curSpd = "全部加速"; renderTabs(); renderGrid(); }
 function setSpd(s) { curSpd = s; renderGrid(); }
+
+function toggleSort(col) {
+  if (sortCol !== col) {
+    sortCol = col;
+    sortDir = (col === "p2" || col === "p12" || col === "p1") ? -1 : 1; // 分數預設先排高到低
+  } else {
+    if (col === "p2" || col === "p12" || col === "p1") {
+      sortDir = sortDir === -1 ? 1 : (sortDir === 1 ? 0 : -1);
+    } else {
+      sortDir = sortDir === 1 ? -1 : (sortDir === -1 ? 0 : 1);
+    }
+    if (sortDir === 0) sortCol = null;
+  }
+  renderGrid();
+}
+
+function getSortIcon(col) {
+  if (sortCol !== col || sortDir === 0) return `<span style="opacity:.45;font-size:.8em">⇅</span>`;
+  return sortDir === -1 ? `🔽` : `🔼`;
+}
+
+function getSortedTasks() {
+  const arr = [...officialTasks];
+  if (!sortCol || sortDir === 0) return arr;
+  return arr.sort((a, b) => {
+    const va = a[sortCol], vb = b[sortCol];
+    if (sortCol === "p2" || sortCol === "p12" || sortCol === "p1") {
+      const na = typeof va === "number" ? va : -1;
+      const nb = typeof vb === "number" ? vb : -1;
+      if (na === -1 && nb === -1) return 0;
+      if (na === -1) return 1; // 「無」永遠沉底
+      if (nb === -1) return -1;
+      return sortDir === -1 ? (nb - na) : (na - nb);
+    }
+    const sa = sortCol === "c" ? (a.sc || a.c) : a.n;
+    const sb = sortCol === "c" ? (b.sc || b.c) : b.n;
+    return sortDir === 1 ? sa.localeCompare(sb, "zh-TW") : sb.localeCompare(sa, "zh-TW");
+  });
+}
+
 function fmtBox(lbl, val, cls) { return (typeof val === "string") ? `<div class="sc-box sc-no"><span class="sc-lbl">${lbl}</span><span class="sc-val">${val}</span></div>` : `<div class="sc-box ${cls}"><span class="sc-lbl">${lbl}</span><span class="sc-val">+${val.toLocaleString()}</span></div>`; }
 function fmtCell(val, cls) { return (typeof val === "string") ? `<td class="l-pts lp-no">${val}</td>` : `<td class="l-pts ${cls}">+${val.toLocaleString()}</td>`; }
 
@@ -428,7 +469,15 @@ function renderGrid() {
   const el = $("taskGrid");
   if (curCat === "全部") {
     el.className = "list-wrap";
-    el.innerHTML = `<table class="all-tbl"><thead><tr><th>任務名稱與達成條件</th><th>分類</th><th style="background:#fef08a;color:#854d0e">200% 專屬</th><th style="background:#f3e8ff;color:#6b21a8">120% 專屬</th><th style="background:#e0f2fe;color:#075985">100% 聯盟/自選</th></tr></thead><tbody>` + officialTasks.map(t => `<tr><td><div class="l-name-cell"><span class="l-ico">${icons[t.i]}</span><span>${t.n}</span></div></td><td><span class="l-cat">${t.sc || t.c}</span></td>${fmtCell(t.p2, "lp-200")}${fmtCell(t.p12, "lp-120")}${fmtCell(t.p1, "lp-100")}</tr>`).join("") + `</tbody></table>`;
+    const list = getSortedTasks();
+    const thStyle = `cursor:pointer;user-select:none;`;
+    el.innerHTML = `<table class="all-tbl"><thead><tr>
+      <th style="${thStyle}" onclick="toggleSort('n')">任務名稱與達成條件 ${getSortIcon('n')}</th>
+      <th style="${thStyle}" onclick="toggleSort('c')">分類 ${getSortIcon('c')}</th>
+      <th style="${thStyle}background:#fef08a;color:#854d0e" onclick="toggleSort('p2')">200% 專屬 ${getSortIcon('p2')}</th>
+      <th style="${thStyle}background:#f3e8ff;color:#6b21a8" onclick="toggleSort('p12')">120% 專屬 ${getSortIcon('p12')}</th>
+      <th style="${thStyle}background:#e0f2fe;color:#075985" onclick="toggleSort('p1')">100% 聯盟/自選 ${getSortIcon('p1')}</th>
+    </tr></thead><tbody>` + list.map(t => `<tr><td><div class="l-name-cell"><span class="l-ico">${icons[t.i]}</span><span>${t.n}</span></div></td><td><span class="l-cat">${t.sc || t.c}</span></td>${fmtCell(t.p2, "lp-200")}${fmtCell(t.p12, "lp-120")}${fmtCell(t.p1, "lp-100")}</tr>`).join("") + `</tbody></table>`;
     return;
   }
   el.className = "";
@@ -448,3 +497,4 @@ renderGrid();
 </script>
 </body>
 </html>
+
