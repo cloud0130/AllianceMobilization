@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>🍓 寒霜啟示錄 · 草莓布丁可愛手卡總動員計算機</title>
+<style>
+  *{box-sizing:border-box;font-family:"Rounded Mplus 1c","Microsoft JhengHei",-apple-system,sans-serif}
+  body{
+    background:#fff7ed;
+    background-image:radial-gradient(#fed7aa 2px,transparent 2px);
+    background-size:22px 22px;
+    color:#431407;margin:0;padding:14px;
+  }
+  .wrap{max-width:1400px;margin:0 auto}
+  .header{text-align:center;margin-bottom:14px}
+  .header h1{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#ffe4e6;border:3px solid #78350f;border-radius:99px;
+    padding:8px 24px;font-size:1.2rem;color:#9f1239;font-weight:900;
+    box-shadow:0 5px 0 #78350f;margin:0;
+  }
+  /* 上半部左右並排手卡 */
+  .cards-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px}
+  @media(max-width:880px){.cards-grid{grid-template-columns:1fr}}
+  .card{
+    background:#fff;border:3px solid #78350f;border-radius:22px;
+    padding:14px 16px;box-shadow:0 6px 0 #78350f;
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .card.pet{grid-column:1/-1;background:#fdf4ff}
+  .card.main-tbl{background:#fffbeb}
+  /* 明顯突出的計算機標題列 */
+  .chead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:2.5px dashed #fed7aa}
+  .ctitle{
+    display:inline-flex;align-items:center;gap:6px;
+    background:#f43f5e;color:#fff;border:2.5px solid #78350f;
+    border-radius:12px;padding:5px 13px;font-size:1.08rem;font-weight:900;
+    box-shadow:0 3px 0 #78350f;letter-spacing:.3px;
+  }
+  .card.fire .ctitle{background:#f97316}
+  .card.charm .ctitle{background:#0284c7}
+  .card.speed .ctitle{background:#16a34a}
+  .card.pet .ctitle{background:#9333ea}
+  .card.main-tbl .ctitle{background:#d97706}
+  .csub-rule{font-size:.78rem;font-weight:900;color:#78350f;background:#fef3c7;padding:2px 8px;border-radius:8px;border:1.5px solid #f59e0b}
+  .goal-bar{display:flex;align-items:center;gap:5px;background:#fef3c7;border:2px solid #78350f;padding:4px 10px;border-radius:99px;font-size:.8rem;font-weight:900}
+  .goal-bar select,.goal-bar input{border:2px solid #78350f;border-radius:8px;padding:2px 6px;font-weight:900;color:#431407;background:#fff;width:105px;text-align:center;font-size:.8rem}
+  .mat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+  .pet .mat-grid{grid-template-columns:repeat(5,1fr)}
+  @media(max-width:760px){.pet .mat-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.mat-grid{grid-template-columns:1fr}}
+  .mitem{background:#fff7ed;border:2px solid #fdba74;border-radius:13px;padding:6px 9px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+  .mitem label{font-size:.77rem;color:#7c2d12;font-weight:900;white-space:nowrap}
+  .mrow{display:flex;align-items:center;gap:5px;flex:1;justify-content:flex-end}
+  .mrow input{width:74px;background:#fff;border:2px solid #78350f;border-radius:8px;padding:3px 6px;font-weight:900;text-align:right;font-size:.92rem;color:#431407}
+  .pet .mrow input{width:50px}
+  .mtag{font-size:.78rem;font-weight:900;color:#9f1239;background:#ffe4e6;border:1.5px solid #fda4af;padding:2px 7px;border-radius:8px;white-space:nowrap}
+  .res-panel{background:#fef3c7;border:2.5px dashed #d97706;border-radius:14px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .res-panel.ok{background:#dcfce7;border-color:#16a34a}
+  .r-main{font-size:.98rem;font-weight:900;color:#431407}
+  .r-sub{font-size:.78rem;font-weight:800;color:#78350f;margin-top:2px}
+  .btn-clr{background:#ffe4e6;color:#9f1239;border:2px solid #78350f;border-radius:10px;padding:5px 10px;font-size:.78rem;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #78350f;white-space:nowrap}
+  .btn-clr:active{transform:translateY(2px);box-shadow:0 1px 0 #78350f}
+  /* 14個精準分類標籤列 */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:2.5px dotted #fdba74}
+  .tab{background:#fff;color:#78350f;border:2px solid #78350f;border-radius:99px;padding:4px 12px;font-size:.8rem;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #fdba74}
+  .tab.active{background:#f43f5e;color:#fff;border-color:#78350f;box-shadow:0 3px 0 #78350f}
+  /* 「全部」頁籤專用：清單容器＋標題列自動置頂 (Sticky Header) */
+  .list-wrap{
+    max-height:68vh;
+    overflow-y:auto;
+    overflow-x:auto;
+    background:#fff;
+    border:2.5px solid #78350f;
+    border-radius:16px;
+    box-shadow:0 4px 0 #fed7aa;
+    position:relative;
+  }
+  .all-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.88rem;text-align:center}
+  .all-tbl thead th{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:#ffe4e6;
+    color:#9f1239;
+    padding:11px 8px;
+    font-weight:900;
+    border-bottom:2.5px solid #78350f;
+    box-shadow:0 2px 6px rgba(120,53,15,.15);
+    white-space:nowrap;
+  }
+  .all-tbl td{padding:8px 8px;border-bottom:1.5px solid #ffedd5;font-weight:800;vertical-align:middle}
+  .all-tbl tr:nth-child(even) td{background:#fffaf5}
+  .all-tbl tr:hover td{background:#fef3c7}
+  .all-tbl td:first-child,.all-tbl th:first-child{text-align:left;padding-left:14px}
+  .l-name-cell{display:flex;align-items:center;gap:8px}
+  .l-ico{width:30px;height:30px;border-radius:8px;background:#fef3c7;border:1.5px solid #78350f;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .l-ico svg{width:22px;height:22px}
+  .l-cat{font-size:.72rem;background:#ffe4e6;color:#9f1239;padding:2px 7px;border-radius:99px;font-weight:900;white-space:nowrap}
+  .l-pts{font-size:1.02rem;font-weight:900}
+  .lp-200{color:#b45309;background:#fef9c3}
+  .lp-120{color:#6b21a8;background:#faf5ff}
+  .lp-100{color:#0369a1;background:#f0f9ff}
+  .lp-no{color:#94a3b8;font-size:.82rem}
+  /* 其他 14 個頁籤專用：大字手卡網格 */
+  .task-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+  .tcard{background:#fff;border:2.5px solid #78350f;border-radius:18px;padding:11px 12px;box-shadow:0 5px 0 #fed7aa;display:flex;flex-direction:column;gap:8px}
+  .ttop{display:flex;align-items:center;gap:10px}
+  .ticon{width:52px;height:52px;border-radius:14px;background:#fef3c7;border:2px solid #78350f;box-shadow:0 3px 0 #fdba74;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tinfo{flex:1;min-width:0}
+  .tcat-tag{display:inline-block;font-size:.7rem;color:#9f1239;background:#ffe4e6;padding:1px 7px;border-radius:99px;font-weight:900;margin-bottom:3px}
+  .tname{font-weight:900;font-size:.9rem;color:#431407;line-height:1.35}
+  .tscores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:6px;border-top:2px dashed #fed7aa}
+  .sc-box{border-radius:10px;padding:5px 4px;text-align:center;border:2px solid #78350f}
+  .sc-200{background:#fef08a;color:#854d0e}
+  .sc-120{background:#f3e8ff;color:#6b21a8}
+  .sc-100{background:#e0f2fe;color:#075985}
+  .sc-no{background:#f8fafc;color:#94a3b8;border:1.5px dashed #cbd5e1}
+  .sc-lbl{display:block;font-size:.74rem;font-weight:900;opacity:.9;margin-bottom:1px}
+  .sc-val{display:block;font-size:1.08rem;font-weight:900;letter-spacing:.2px}
+  .sc-no .sc-val{font-size:.86rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header"><h1>🍓 寒霜啟示錄 · 草莓布丁可愛手卡總動員計算機 🍮</h1></div>
+  <div class="cards-grid" id="allCalcCards"></div>
+  <div class="card main-tbl">
+    <div class="chead">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="ctitle">📋 聯盟總動員全任務一覽</span>
+        <span class="csub-rule">「全部」清單標題列自動置頂 ・ 點選各分類顯示大字手卡</span>
+      </div>
+    </div>
+    <div class="tabs" id="tabBar"></div>
+    <div id="taskGrid"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const nm = id => Math.max(0, parseFloat($(id).value) || 0);
+
+const icons = {
+  gift: `<svg viewBox="0 0 48 48" width="34" height="34"><rect x="10" y="21" width="28" height="20" rx="4" fill="#fde047" stroke="#78350f" stroke-width="2.5"/><rect x="8" y="15" width="32" height="7" rx="3" fill="#facc15" stroke="#78350f" stroke-width="2.5"/><rect x="21" y="15" width="6" height="26" fill="#f43f5e"/><path d="M24 15 C18 7, 11 11, 18 15 Z M24 15 C30 7, 37 11, 30 15 Z" fill="#fb7185" stroke="#9f1239" stroke-width="2"/></svg>`,
+  coin: `<svg viewBox="0 0 48 48" width="34" height="34"><circle cx="20" cy="24" r="13" fill="#facc15" stroke="#78350f" stroke-width="2.5"/><circle cx="31" cy="27" r="10" fill="#fde047" stroke="#78350f" stroke-width="2.5"/><path d="M16 22 L20 19 L24 22 L23 28 L17 28 Z" fill="#fef08a" stroke="#78350f" stroke-width="1.5"/></svg>`,
+  gem: `<svg viewBox="0 0 48 48" width="34" height="34"><polygon points="24,8 38,18 33,36 15,36 10,18" fill="#38bdf8" stroke="#78350f" stroke-width="2.5"/><polygon points="24,8 31,18 24,28 17,18" fill="#bae6fd"/></svg>`,
+  gear: `<svg viewBox="0 0 48 48" width="34" height="34"><path d="M14 14 L25 14 L27 28 L33 32 L33 37 L13 37 L13 28 Z" fill="#d97706" stroke="#78350f" stroke-width="2.5"/><rect x="12" y="11" width="15" height="6" rx="3" fill="#fff" stroke="#78350f" stroke-width="2"/><circle cx="33" cy="28" r="6" fill="#facc15" stroke="#78350f" stroke-width="2"/></svg>`,
+  shard: `<svg viewBox="0 0 48 48" width="34" height="34"><path d="M12 14 H22 A3 3 0 0 1 28 14 H36 V22 A3 3 0 0 0 36 28 V36 H28 A3 3 0 0 1 22 36 H12 V28 A3 3 0 0 0 12 22 Z" fill="#fbbf24" stroke="#78350f" stroke-width="2.5"/><text x="24" y="30" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">?</text></svg>`,
+  charm: `<svg viewBox="0 0 48 48" width="34" height="34"><rect x="10" y="13" width="18" height="20" rx="5" transform="rotate(-10 19 23)" fill="#38bdf8" stroke="#78350f" stroke-width="2.5"/><rect x="20" y="16" width="18" height="20" rx="5" transform="rotate(12 29 26)" fill="#0ea5e9" stroke="#78350f" stroke-width="2.5"/></svg>`,
+  hammer: `<svg viewBox="0 0 48 48" width="34" height="34"><rect x="22" y="18" width="6" height="22" rx="2" transform="rotate(-35 25 29)" fill="#d97706" stroke="#78350f" stroke-width="2"/><rect x="11" y="12" width="18" height="9" rx="2" transform="rotate(-35 20 16)" fill="#cbd5e1" stroke="#78350f" stroke-width="2.5"/></svg>`,
+  tech: `<svg viewBox="0 0 48 48" width="34" height="34"><polygon points="24,10 40,18 24,26 8,18" fill="#60a5fa" stroke="#78350f" stroke-width="2.5"/><path d="M14 21 V30 C14 34, 34 34, 34 30 V21" fill="#3b82f6" stroke="#78350f" stroke-width="2"/></svg>`,
+  book: `<svg viewBox="0 0 48 48" width="34" height="34"><rect x="11" y="11" width="24" height="9" rx="2" fill="#38bdf8" stroke="#78350f" stroke-width="2"/><rect x="13" y="20" width="24" height="9" rx="2" fill="#fb923c" stroke="#78350f" stroke-width="2"/><rect x="11" y="29" width="24" height="9" rx="2" fill="#facc15" stroke="#78350f" stroke-width="2"/></svg>`,
+  speed: `<svg viewBox="0 0 48 48" width="34" height="34"><polygon points="10,13 24,24 10,35" fill="#7dd3fc" stroke="#78350f" stroke-width="2.5"/><polygon points="22,13 36,24 22,35" fill="#38bdf8" stroke="#78350f" stroke-width="2.5"/></svg>`,
+  meat: `<svg viewBox="0 0 48 48" width="34" height="34"><ellipse cx="22" cy="24" rx="12" ry="10" fill="#c084fc" stroke="#78350f" stroke-width="2.5"/><ellipse cx="24" cy="24" rx="9" ry="7" fill="#fb7185"/><circle cx="24" cy="24" r="3" fill="#fef08a"/></svg>`,
+  lion: `<svg viewBox="0 0 48 48" width="34" height="34"><circle cx="24" cy="24" r="14" fill="#d97706" stroke="#78350f" stroke-width="2.5"/><circle cx="25" cy="24" r="9" fill="#fde68a"/></svg>`,
+  wolf: `<svg viewBox="0 0 48 48" width="34" height="34"><polygon points="14,10 20,18 28,18 34,10 36,26 24,38 12,26" fill="#cbd5e1" stroke="#78350f" stroke-width="2.5"/></svg>`,
+  fire: `<svg viewBox="0 0 48 48" width="34" height="34"><path d="M24 8 C32 16, 36 22, 34 31 C32 38, 16 38, 14 31 C12 22, 18 16, 24 8 Z" fill="#fb923c" stroke="#78350f" stroke-width="2.5"/><circle cx="24" cy="28" r="5" fill="#fef08a"/></svg>`,
+  troop: `<svg viewBox="0 0 48 48" width="34" height="34"><path d="M14 34 L34 14 M14 14 L34 34" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="24" r="8" fill="#fbbf24" stroke="#78350f" stroke-width="2"/></svg>`,
+  pet: `<svg viewBox="0 0 48 48" width="34" height="34"><circle cx="24" cy="28" r="9" fill="#f472b6" stroke="#78350f" stroke-width="2"/><circle cx="14" cy="18" r="4" fill="#f472b6" stroke="#78350f" stroke-width="1.5"/><circle cx="21" cy="13" r="4" fill="#f472b6" stroke="#78350f" stroke-width="1.5"/><circle cx="27" cy="13" r="4" fill="#f472b6" stroke="#78350f" stroke-width="1.5"/><circle cx="34" cy="18" r="4" fill="#f472b6" stroke="#78350f" stroke-width="1.5"/></svg>`
+};
+
+const sections = [
+  {
+    key: "gear", cls: "", title: "🛡️ 領主裝備材料積分計算", sub: "50合金=5｜拋光=10｜圖紙=50｜琥珀=500", unit: "分",
+    goals: [
+      { label: "2,400 分檔", val: 2400 },
+      { label: "4,800 分檔", val: 4800 },
+      { label: "7,200 分檔", val: 7200, def: true }
+    ],
+    fields: [
+      { id: "g1", label: "強韌合金 (50個=5分)", fn: v => Math.floor(v / 50) * 5 },
+      { id: "g2", label: "拋光液 (1個=10分)", fn: v => v * 10 },
+      { id: "g3", label: "設計圖紙 (1個=50分)", fn: v => v * 50 },
+      { id: "g4", label: "月光琥珀 (1個=500分)", fn: v => v * 500 }
+    ],
+    hint: d => `缺 ${Math.ceil(d/10)} 拋光 / ${Math.ceil(d/50)} 圖紙 / ${(Math.ceil(d/5)*50).toLocaleString()} 合金`
+  },
+  {
+    key: "fire", cls: "fire", title: "🔥 火晶積分計算", sub: "1火晶=10｜1微粒=5｜1精煉=150", unit: "分",
+    goals: [
+      { label: "750 分檔", val: 750 },
+      { label: "1,200 分檔", val: 1200 },
+      { label: "1,500 分檔", val: 1500 },
+      { label: "2,500 分檔", val: 2500, def: true }
+    ],
+    fields: [
+      { id: "f1", label: "火晶建築 (1個=10分)", fn: v => v * 10 },
+      { id: "f2", label: "火晶微粒研究 (1個=5分)", fn: v => v * 5 },
+      { id: "f3", label: "精煉火晶建築 (1個=150分)", fn: v => v * 150 },
+      { id: "f4", label: "精煉火晶研究 (1個=150分)", fn: v => v * 150 }
+    ],
+    hint: d => `缺 ${Math.ceil(d/10)} 個火晶 或 ${Math.ceil(d/5)} 個微粒 或 ${Math.ceil(d/150)} 個精煉`
+  },
+  {
+    key: "charm", cls: "charm", title: "💠 領主寶石材料積分計算", sub: "圖紙=50｜手冊=50｜秘典=1,600", unit: "分",
+    goals: [
+      { label: "1,500 分檔", val: 1500 },
+      { label: "3,000 分檔", val: 3000 },
+      { label: "4,500 分檔", val: 4500, def: true }
+    ],
+    fields: [
+      { id: "c1", label: "寶石圖紙 (1個=50分)", fn: v => v * 50 },
+      { id: "c2", label: "寶石手冊 (1個=50分)", fn: v => v * 50 },
+      { id: "c3", label: "寶石秘典 (1個=1,600分)", fn: v => v * 1600 }
+    ],
+    hint: d => `缺 ${Math.ceil(d/50)} 個圖紙/手冊 或 ${Math.ceil(d/1600)} 個秘典`
+  },
+  {
+    key: "speed", cls: "speed", title: "⏱️ 加速道具時間換算", sub: "1天=1440分｜1小時=60分", unit: "分鐘",
+    goals: [
+      { label: "900 分鐘", val: 900 },
+      { label: "1,800 分鐘", val: 1800 },
+      { label: "3,600 分鐘", val: 3600, def: true },
+      { label: "7,200 分鐘", val: 7200 }
+    ],
+    fields: [
+      { id: "s1", label: "天數 (1天=1440分)", fn: v => v * 1440 },
+      { id: "s2", label: "小時 (1時=60分)", fn: v => v * 60 },
+      { id: "s3", label: "分鐘 (1分=1分)", fn: v => v * 1 }
+    ],
+    hint: d => `還差 ${d.toLocaleString()} 分（約 ${(d/60).toFixed(1)} 小時 / ${(d/1440).toFixed(2)} 天）`
+  },
+  {
+    key: "pet", cls: "pet", title: "🐾 寵物突破評分計算", sub: "輸入10級～100級各階段突破次數", unit: "分",
+    goals: [
+      { label: "3,500 點檔", val: 3500, def: true },
+      { label: "6,800 點檔", val: 6800 }
+    ],
+    fields: [
+      { id: "p10", label: "10級(500)", fn: v => v * 500 },
+      { id: "p20", label: "20級(1000)", fn: v => v * 1000 },
+      { id: "p30", label: "30級(2000)", fn: v => v * 2000 },
+      { id: "p40", label: "40級(3000)", fn: v => v * 3000 },
+      { id: "p50", label: "50級(4500)", fn: v => v * 4500 },
+      { id: "p60", label: "60級(6750)", fn: v => v * 6750 },
+      { id: "p70", label: "70級(10000)", fn: v => v * 10000 },
+      { id: "p80", label: "80級(12000)", fn: v => v * 12000 },
+      { id: "p90", label: "90級(14500)", fn: v => v * 14500 },
+      { id: "p100", label: "100級(17500)", fn: v => v * 17500 }
+    ],
+    hint: d => `還差 ${d.toLocaleString()} 突破評分`
+  }
+];
+function buildCards() {
+  $("allCalcCards").innerHTML = sections.map(sec => {
+    const defG = sec.goals.find(g => g.def) || sec.goals[0];
+    const opts = sec.goals.map(g => `<option value="${g.val}" ${g.def ? 'selected' : ''}>${g.label}</option>`).join("") + `<option value="custom">自訂</option>`;
+    const inputs = sec.fields.map(f => `<div class="mitem"><label>${f.label}</label><div class="mrow"><input type="number" min="0" step="any" id="${f.id}" placeholder="0" oninput="calcSec('${sec.key}')"><span class="mtag" id="${f.id}t">= 0 分</span></div></div>`).join("");
+    return `<div class="card ${sec.cls}"><div><div class="chead"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="ctitle">${sec.title}</span><span class="csub-rule">${sec.sub}</span></div><div class="goal-bar"><span>目標:</span><select id="sel_${sec.key}" onchange="onGoalSel('${sec.key}', this.value)">${opts}</select><input type="number" id="val_${sec.key}" value="${defG.val}" step="10" oninput="calcSec('${sec.key}')"></div></div><div class="mat-grid">${inputs}</div></div><div class="res-panel" id="box_${sec.key}"><div><div class="r-main" id="main_${sec.key}">總計：<span style="font-size:1.25rem;color:#9f1239">0</span> ${sec.unit}</div><div class="r-sub" id="sub_${sec.key}">距離目標 ${defG.val.toLocaleString()} ${sec.unit}還差 ${defG.val.toLocaleString()} ${sec.unit}</div></div><button class="btn-clr" onclick="clrSec('${sec.key}')">🧹 清空</button></div></div>`;
+  }).join("");
+}
+
+function onGoalSel(key, v) { if (v !== "custom") $("val_" + key).value = v; calcSec(key); }
+
+function calcSec(key) {
+  const sec = sections.find(s => s.key === key);
+  let total = 0;
+  sec.fields.forEach(f => { const sub = f.fn(nm(f.id)); total += sub; $(f.id + "t").textContent = `= ${sub.toLocaleString()} 分`; });
+  const goal = nm("val_" + key), box = $("box_" + key);
+  $("main_" + key).innerHTML = `總計：<span style="font-size:1.25rem;color:#9f1239">${total.toLocaleString()}</span> ${sec.unit}`;
+  if (goal <= 0) { box.className = "res-panel"; $("sub_" + key).textContent = "請設定目標"; return; }
+  if (total >= goal) {
+    box.className = "res-panel ok";
+    $("sub_" + key).innerHTML = `<span style="color:#15803d">🎉 已達成 ${goal.toLocaleString()} ${sec.unit}！</span>（多出 ${(total - goal).toLocaleString()}）`;
+  } else {
+    const diff = goal - total;
+    box.className = "res-panel";
+    $("sub_" + key).innerHTML = `<span style="color:#b91c1c">❌ 還差 <b>${diff.toLocaleString()} ${sec.unit}</b></span>（${sec.hint(diff)}）`;
+  }
+}
+
+function clrSec(key) { sections.find(s => s.key === key).fields.forEach(f => $(f.id).value = ""); calcSec(key); }
+
+const officialTasks = [
+  { c: "士兵訓練", i: "troop", n: "透過訓練/晉升士兵提升120000點部隊實力", p2: 860, p12: 520, p1: 430 },
+  { c: "士兵訓練", i: "troop", n: "透過訓練/晉升士兵提升30000點部隊實力", p2: 240, p12: 150, p1: 120 },
+  { c: "士兵訓練", i: "troop", n: "透過訓練/晉升士兵提升15000點部隊實力", p2: 140, p12: 90, p1: 70 },
+  { c: "火晶", i: "fire", n: "獲得2500點火晶積分", p2: 1440, p12: 870, p1: "無" },
+  { c: "火晶", i: "fire", n: "獲得1500點火晶積分", p2: 1200, p12: 720, p1: "無" },
+  { c: "火晶", i: "fire", n: "獲得1200點火晶積分", p2: 1140, p12: 690, p1: "無" },
+  { c: "火晶", i: "fire", n: "獲得750點火晶積分", p2: 870, p12: 530, p1: "無" },
+  { c: "火晶", i: "fire", n: "消耗150個火晶提升建築等級", p2: 900, p12: 540, p1: "無" },
+  { c: "火晶", i: "fire", n: "消耗100個火晶提升建築等級", p2: 800, p12: 480, p1: "無" },
+  { c: "火晶", i: "fire", n: "消耗80個火晶提升建築等級", p2: 760, p12: 460, p1: "無" },
+  { c: "火晶", i: "fire", n: "消耗50個火晶提升建築等級", p2: 580, p12: 350, p1: "無" },
+  { c: "加速", sc: "建造加速", i: "hammer", n: "消耗7200分鐘加速進行建造", p2: 900, p12: 540, p1: 450 },
+  { c: "加速", sc: "建造加速", i: "hammer", n: "消耗3600分鐘加速進行建造", p2: 600, p12: 360, p1: 300 },
+  { c: "加速", sc: "建造加速", i: "hammer", n: "消耗1800分鐘加速進行建造", p2: 360, p12: 220, p1: 180 },
+  { c: "加速", sc: "建造加速", i: "hammer", n: "消耗900分鐘加速進行建造", p2: "無", p12: "無", p1: 110 },
+  { c: "加速", sc: "通用加速", i: "speed", n: "累計消耗7200分鐘的加速", p2: 800, p12: 480, p1: 400 },
+  { c: "加速", sc: "通用加速", i: "speed", n: "累計消耗3600分鐘的加速", p2: 540, p12: 330, p1: 270 },
+  { c: "加速", sc: "通用加速", i: "speed", n: "累計消耗1800分鐘的加速", p2: 320, p12: 200, p1: 180 },
+  { c: "加速", sc: "通用加速", i: "speed", n: "累計消耗900分鐘的加速", p2: "無", p12: "無", p1: 100 },
+  { c: "加速", sc: "研究加速", i: "tech", n: "消耗7200分鐘進行研究（專屬歸通用加速）", p2: 800, p12: 480, p1: 450 },
+  { c: "加速", sc: "研究加速", i: "tech", n: "消耗3600分鐘進行研究（專屬歸通用加速）", p2: 540, p12: 330, p1: 300 },
+  { c: "加速", sc: "研究加速", i: "tech", n: "消耗1800分鐘進行研究（專屬歸通用加速）", p2: 320, p12: 200, p1: 180 },
+  { c: "加速", sc: "研究加速", i: "tech", n: "消耗900分鐘進行研究", p2: "無", p12: "無", p1: 110 },
+  { c: "加速", sc: "士兵加速", i: "book", n: "消耗7200分鐘進行士兵訓練、士兵晉升（專屬歸通用加速）", p2: 800, p12: 480, p1: 450 },
+  { c: "加速", sc: "士兵加速", i: "book", n: "消耗3600分鐘進行士兵訓練、士兵晉升（專屬歸通用加速）", p2: 540, p12: 330, p1: 300 },
+  { c: "加速", sc: "士兵加速", i: "book", n: "消耗1800分鐘進行士兵訓練、士兵晉升（專屬歸通用加速）", p2: 320, p12: 200, p1: 180 },
+  { c: "加速", sc: "士兵加速", i: "book", n: "消耗900分鐘進行士兵訓練、士兵晉升", p2: "無", p12: "無", p1: 110 },
+  { c: "加速", sc: "專家加速", i: "tech", n: "消耗7200分鐘加速學習專家技能", p2: 900, p12: 540, p1: "無" },
+  { c: "加速", sc: "專家加速", i: "tech", n: "消耗3600分鐘加速學習專家技能", p2: 600, p12: 360, p1: "無" },
+  { c: "加速", sc: "專家加速", i: "tech", n: "消耗1800分鐘加速學習專家技能", p2: 360, p12: 220, p1: "無" },
+  { c: "巨獸", i: "lion", n: "擊敗冰原巨獸10次", p2: 320, p12: 200, p1: 160 },
+  { c: "巨獸", i: "lion", n: "擊敗冰原巨獸5次", p2: "無", p12: "無", p1: 80 },
+  { c: "英雄碎片", i: "shard", n: "消耗68個傳說級英雄碎片", p2: 980, p12: 590, p1: 490 },
+  { c: "英雄碎片", i: "shard", n: "消耗30個傳說級英雄碎片", p2: 600, p12: 360, p1: 300 },
+  { c: "英雄碎片", i: "shard", n: "消耗10個傳說級英雄碎片", p2: 200, p12: 120, p1: 100 },
+  { c: "專家", i: "tech", n: "消耗任意35個專家印記", p2: 980, p12: 590, p1: "無" },
+  { c: "專家", i: "tech", n: "消耗任意15個專家印記", p2: 600, p12: 360, p1: "無" },
+  { c: "專家", i: "tech", n: "消耗任意5個專家印記", p2: 200, p12: 120, p1: "無" },
+  { c: "專家", i: "book", n: "消耗3600本學識之書", p2: 900, p12: 540, p1: "無" },
+  { c: "專家", i: "book", n: "消耗1800本學識之書", p2: 600, p12: 360, p1: "無" },
+  { c: "專家", i: "book", n: "消耗900本學識之書", p2: 360, p12: 220, p1: "無" },
+  { c: "專精能源石", i: "coin", n: "消耗35個英雄裝備專精能源石", p2: 1100, p12: 660, p1: 550 },
+  { c: "專精能源石", i: "coin", n: "消耗20個英雄裝備專精能源石", p2: 800, p12: 480, p1: 400 },
+  { c: "專精能源石", i: "coin", n: "消耗10個英雄裝備專精能源石", p2: 400, p12: 240, p1: 200 },
+  { c: "採集", i: "meat", n: "採集30000000資源", p2: 200, p12: 120, p1: 100 },
+  { c: "採集", i: "meat", n: "採集25000000資源", p2: 160, p12: 100, p1: 80 },
+  { c: "採集", i: "meat", n: "採集20000000資源", p2: 140, p12: 90, p1: 70 },
+  { c: "採集", i: "meat", n: "採集15000000資源", p2: "無", p12: "無", p1: 55 },
+  { c: "採集", i: "meat", n: "採集10000000資源", p2: "無", p12: "無", p1: 30 },
+  { c: "野獸", i: "wolf", n: "擊殺30隻野獸", p2: 220, p12: 140, p1: 110 },
+  { c: "野獸", i: "wolf", n: "擊殺20隻野獸", p2: "無", p12: "無", p1: 60 },
+  { c: "野獸", i: "wolf", n: "擊殺15隻野獸", p2: "無", p12: "無", p1: 45 },
+  { c: "野獸", i: "wolf", n: "擊殺10隻野獸", p2: "無", p12: "無", p1: 30 },
+  { c: "野獸", i: "wolf", n: "擊殺5隻野獸", p2: "無", p12: "無", p1: 20 },
+  { c: "裝備材料", i: "gear", n: "獲得7200點領主裝備強化材料積分", p2: 1360, p12: 820, p1: 680 },
+  { c: "裝備材料", i: "gear", n: "獲得4800點領主裝備強化材料積分", p2: 1080, p12: 650, p1: 540 },
+  { c: "裝備材料", i: "gear", n: "獲得2400點領主裝備強化材料積分", p2: 540, p12: 330, p1: 270 },
+  { c: "禮包", i: "gift", n: "購買禮包累積獲得50000儲值積分", p2: 2100, p12: 1260, p1: 1050 },
+  { c: "禮包", i: "gift", n: "購買禮包累積獲得25000儲值積分", p2: 1500, p12: 900, p1: 750 },
+  { c: "禮包", i: "gift", n: "購買禮包累積獲得12500儲值積分", p2: 1000, p12: 600, p1: 500 },
+  { c: "禮包", i: "gift", n: "購買禮包累積獲得7500儲值積分", p2: 760, p12: 460, p1: 380 },
+  { c: "禮包", i: "gift", n: "購買禮包累積獲得2500儲值積分", p2: 300, p12: 180, p1: 150 },
+  { c: "寵物", i: "pet", n: "消耗10個高級野性印記進行寵物洗煉", p2: 1220, p12: 740, p1: 610 },
+  { c: "寵物", i: "pet", n: "消耗5個高級野性印記進行寵物洗煉", p2: 800, p12: 480, p1: 400 },
+  { c: "寵物", i: "pet", n: "寵物突破評分提高6800點", p2: 880, p12: 530, p1: 440 },
+  { c: "寵物", i: "pet", n: "寵物突破評分提高3500點", p2: 600, p12: 360, p1: 300 },
+  { c: "寶石", i: "charm", n: "獲得4500點領主寶石升級材料積分", p2: 1360, p12: 820, p1: 680 },
+  { c: "寶石", i: "charm", n: "獲得3000點領主寶石升級材料積分", p2: 1080, p12: 650, p1: 540 },
+  { c: "寶石", i: "charm", n: "獲得1500點領主寶石升級材料積分", p2: "無", p12: "無", p1: 270 },
+  { c: "鑽石", i: "gem", n: "消耗50000個鑽石", p2: 1340, p12: 810, p1: 670 },
+  { c: "鑽石", i: "gem", n: "消耗30000個鑽石", p2: 800, p12: 480, p1: 400 },
+  { c: "鑽石", i: "gem", n: "消耗15000個鑽石", p2: 540, p12: 330, p1: 270 },
+  { c: "鑽石", i: "gem", n: "消耗10000個鑽石", p2: 400, p12: 240, p1: 200 },
+  { c: "鑽石", i: "gem", n: "消耗5000個鑽石", p2: 200, p12: 120, p1: 100 }
+];
+
+const cats = ["全部", "士兵訓練", "火晶", "加速", "巨獸", "英雄碎片", "專家", "專精能源石", "採集", "野獸", "裝備材料", "禮包", "寵物", "寶石", "鑽石"];
+const spdSubs = ["全部加速", "建造加速", "通用加速", "研究加速", "士兵加速", "專家加速"];
+let curCat = "全部", curSpd = "全部加速";
+
+function renderTabs() { $("tabBar").innerHTML = cats.map(c => `<button class="tab ${c === curCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`).join(""); }
+function setCat(c) { curCat = c; curSpd = "全部加速"; renderTabs(); renderGrid(); }
+function setSpd(s) { curSpd = s; renderGrid(); }
+function fmtBox(lbl, val, cls) { return (typeof val === "string") ? `<div class="sc-box sc-no"><span class="sc-lbl">${lbl}</span><span class="sc-val">${val}</span></div>` : `<div class="sc-box ${cls}"><span class="sc-lbl">${lbl}</span><span class="sc-val">+${val.toLocaleString()}</span></div>`; }
+function fmtCell(val, cls) { return (typeof val === "string") ? `<td class="l-pts lp-no">${val}</td>` : `<td class="l-pts ${cls}">+${val.toLocaleString()}</td>`; }
+
+function renderGrid() {
+  const el = $("taskGrid");
+  if (curCat === "全部") {
+    el.className = "list-wrap";
+    el.innerHTML = `<table class="all-tbl"><thead><tr><th>任務名稱與達成條件</th><th>分類</th><th style="background:#fef08a;color:#854d0e">200% 專屬</th><th style="background:#f3e8ff;color:#6b21a8">120% 專屬</th><th style="background:#e0f2fe;color:#075985">100% 聯盟/自選</th></tr></thead><tbody>` + officialTasks.map(t => `<tr><td><div class="l-name-cell"><span class="l-ico">${icons[t.i]}</span><span>${t.n}</span></div></td><td><span class="l-cat">${t.sc || t.c}</span></td>${fmtCell(t.p2, "lp-200")}${fmtCell(t.p12, "lp-120")}${fmtCell(t.p1, "lp-100")}</tr>`).join("") + `</tbody></table>`;
+    return;
+  }
+  el.className = "";
+  let list = officialTasks.filter(t => t.c === curCat);
+  let subBar = "";
+  if (curCat === "加速") {
+    subBar = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;background:#fef3c7;padding:8px 10px;border-radius:14px;border:2px dashed #f59e0b">` + spdSubs.map(s => `<button class="tab ${s === curSpd ? 'active' : ''}" style="font-size:.76rem;padding:3px 10px" onclick="setSpd('${s}')">${s}</button>`).join("") + `</div>`;
+    if (curSpd !== "全部加速") list = list.filter(t => t.sc === curSpd);
+  }
+  el.innerHTML = subBar + `<div class="task-cards">` + list.map(t => `<div class="tcard"><div class="ttop"><div class="ticon">${icons[t.i]}</div><div class="tinfo"><span class="tcat-tag">#${t.sc || t.c}</span><div class="tname">${t.n}</div></div></div><div class="tscores">${fmtBox("200% 專屬", t.p2, "sc-200")}${fmtBox("120% 專屬", t.p12, "sc-120")}${fmtBox("100% 聯盟", t.p1, "sc-100")}</div></div>`).join("") + `</div>`;
+}
+
+buildCards();
+sections.forEach(s => calcSec(s.key));
+renderTabs();
+renderGrid();
+</script>
+</body>
+</html>
