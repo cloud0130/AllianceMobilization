@@ -52,7 +52,7 @@
   .csub-rule{font-size:.78rem;font-weight:900;color:#78350f;background:#fef3c7;padding:2px 8px;border-radius:8px;border:1.5px solid #f59e0b}
   /* 醒目目標下拉區 */
   .goal-bar{display:flex;align-items:center;gap:6px;background:#fde047;border:2.5px solid #78350f;padding:5px 12px;border-radius:14px;font-size:.9rem;font-weight:900;color:#431407;box-shadow:0 3px 0 #78350f}
-  .goal-bar select,.goal-bar input{border:2px solid #78350f;border-radius:8px;padding:4px 8px;font-weight:900;color:#9f1239;background:#fff;width:165px;text-align:center;font-size:.95rem;cursor:pointer}
+  .goal-bar select,.goal-bar input{border:2px solid #78350f;border-radius:8px;padding:4px 8px;font-weight:900;color:#9f1239;background:#fff;width:120px;text-align:center;font-size:.95rem;cursor:pointer}
   .goal-bar select:hover,.goal-bar input:focus{background:#fff1f2;outline:none}
   .mat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
   .pet .mat-grid{grid-template-columns:repeat(5,1fr)}
@@ -224,19 +224,18 @@ const sections = [
   {
     key: "speed", cls: "speed", title: "⏱️ 加速道具時間換算", sub: "1天=1440分｜1小時=60分", unit: "分鐘",
     goals: [
-      { label: "900分 (0天15小時)", val: 900 },
-      { label: "1,800分 (1天6小時)", val: 1800 },
-      { label: "3,600分 (2天12小時)", val: 3600, def: true },
-      { label: "7,200分 (5天0小時)", val: 7200 }
+      { label: "900 分鐘", val: 900 },
+      { label: "1,800 分鐘", val: 1800 },
+      { label: "3,600 分鐘", val: 3600, def: true },
+      { label: "7,200 分鐘", val: 7200 }
     ],
     fields: [
       { id: "s1", label: "天數 (1天=1440分)", fn: v => v * 1440 },
       { id: "s2", label: "小時 (1時=60分)", fn: v => v * 60 },
       { id: "s3", label: "分鐘 (1分=1分)", fn: v => v * 1 }
     ],
-    hint: d => `還差 ${d.toLocaleString()} 分（約 ${Math.floor(d/1440)} 天 ${Math.round((d%1440)/60)} 小時）`
+    hint: d => `還差 ${d.toLocaleString()} 分（約 ${(d/60).toFixed(1)} 小時 / ${(d/1440).toFixed(2)} 天）`
   },
-
     {
     key: "troop", cls: "pet troop", title: "⚔️ 訓練／晉升士兵實力計算", sub: "輸入單兵戰力與已訓練人數，自動換算獲得士兵與尚缺兵數", unit: "戰力",
     goals: [
